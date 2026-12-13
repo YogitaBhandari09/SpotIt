@@ -90,7 +90,7 @@ left, right = st.columns([1, 1])
 reference_sets: list[tuple[str, np.ndarray, BoundingBox]] = []
 with left:
     st.subheader("1. Configure reference classes")
-    st.caption("Use the included apple/orange reference or upload one or more examples per class. Set one enclosing ROI per image.")
+    st.caption("Upload one or more reference examples per class and set one enclosing ROI per image.")
     for index, default_label in enumerate(list(st.session_state.spotit_classes)):
         with st.expander(f"Class {index + 1}: {default_label}", expanded=True):
             label = st.text_input("Class label", default_label, key=f"spotit_label_{index}").strip()
@@ -128,7 +128,9 @@ with left:
 
 with right:
     st.subheader("2. Choose a scene")
-    scene_source = st.radio("Scene source", ("Upload image", "Included evaluation image"), horizontal=True)
+    samples = sample_images()
+    scene_options = ("Upload image", "Included evaluation image") if samples else ("Upload image",)
+    scene_source = st.radio("Scene source", scene_options, horizontal=True)
     scene_image: np.ndarray | None = None
     scene_name = "scene"
     if scene_source == "Upload image":
@@ -139,13 +141,10 @@ with right:
             except ValueError as error:
                 st.error(str(error))
     else:
-        samples = sample_images()
         if samples:
             selected_sample = st.selectbox("Evaluation image", samples, format_func=lambda path: path.name)
             scene_image = cv2.imread(str(selected_sample))
             scene_name = selected_sample.stem
-        else:
-            st.info("No data/real_validation/image[123].png samples were found. Upload a scene instead.")
     if scene_image is not None:
         st.image(cv2.cvtColor(scene_image, cv2.COLOR_BGR2RGB), caption=f"Input scene: {scene_name}", use_container_width=True)
 
