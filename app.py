@@ -21,7 +21,12 @@ st.set_page_config(page_title="SpotIt", page_icon="🔎", layout="wide")
 st.title("SpotIt â€” Training-Free Object Instance Detection")
 st.caption("Classical OpenCV matching only. No trained or pretrained detector is used.")
 reference_upload = st.file_uploader("1. Upload a reference image", type=["jpg", "jpeg", "png"], key="reference")
-scene_upload = st.file_uploader("2. Upload the test image", type=["jpg", "jpeg", "png"], key="scene")
+source = st.radio("2. Test-image source", ("Upload image", "Camera capture"), horizontal=True)
+scene_upload = (
+    st.file_uploader("Upload the test image", type=["jpg", "jpeg", "png"], key="scene")
+    if source == "Upload image"
+    else st.camera_input("Capture a test image")
+)
 label = st.text_input("Target label", "target")
 threshold = st.slider("Similarity threshold", 0.30, 0.95, 0.62, 0.01)
 
