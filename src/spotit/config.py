@@ -10,8 +10,8 @@ class DetectorConfig:
     min_area: int = 250
     saturation_floor: int = 35
     morphology_kernel: int = 5
-    match_threshold: float = 0.62
-    nms_iou_threshold: float = 0.35
+    match_threshold: float = 0.50
+    nms_iou_threshold: float = 0.20
     colour_weight: float = 0.48
     shape_weight: float = 0.27
     texture_weight: float = 0.15

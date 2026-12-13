@@ -1,6 +1,6 @@
 """Small data objects shared by the SpotIt pipeline."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -69,8 +69,17 @@ class DetectionResult:
     detections: list[Detection]
     candidate_count: int
     processing_ms: float
+    stage_ms: dict[str, float] = field(default_factory=dict)
+
+    @property
+    def class_counts(self) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        for detection in self.detections:
+            counts[detection.label] = counts.get(detection.label, 0) + 1
+        return counts
 
     def as_dict(self) -> dict[str, Any]:
-        return {"detection_count": len(self.detections), "candidate_count": self.candidate_count,
-                "processing_ms": round(self.processing_ms, 2),
+        return {"detection_count": len(self.detections), "class_counts": self.class_counts,
+                "candidate_count": self.candidate_count, "processing_ms": round(self.processing_ms, 2),
+                "stage_ms": {name: round(value, 2) for name, value in self.stage_ms.items()},
                 "detections": [item.as_dict() for item in self.detections]}
